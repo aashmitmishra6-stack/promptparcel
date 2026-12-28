@@ -59,6 +59,25 @@ class ParcelTests(unittest.TestCase):
         self.assertIn(b"2 | one\n3 | \n4 | three\n", data)
         self.assertNotIn(b"xxxx", data)
 
+    def test_bom_and_mixed_newlines_preserve_positions(self):
+        (self.root / "mixed.txt").write_bytes(
+            b"\xef\xbb\xbfone\r\ntwo\rthree\nfour\r\n"
+        )
+        full = self.cli("mixed.txt")
+        self.assertIn(b"one\ntwo\nthree\nfour\n", full)
+        self.assertNotIn(b"\xef\xbb\xbf", full)
+        self.assertNotIn(b"\r", full)
+
+        data = self.cli("--number", "mixed.txt")
+        self.assertIn(b"1 | one\n2 | two\n3 | three\n4 | four\n", data)
+        self.assertNotIn(b"\xef\xbb\xbf", data)
+        self.assertNotIn(b"\r", data)
+
+        excerpt = self.cli("--number", "--lines", "2:3", "mixed.txt")
+        self.assertIn(b"2 | two\n3 | three\n", excerpt)
+        self.assertNotIn(b"1 | one", excerpt)
+        self.assertNotIn(b"4 | four", excerpt)
+
     def test_invalid_ranges(self):
         for span in ["0:1", "1:", "3:2", "1:2", "1:1:1"]:
             with self.subTest(span=span):

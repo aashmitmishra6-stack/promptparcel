@@ -78,6 +78,18 @@ class ParcelTests(unittest.TestCase):
         self.assertFalse((self.root / "new.md").exists())
         self.assertNotIn(b"print", data)
 
+    def test_standard_markdown_language_names(self):
+        for name, language in [
+            ("script.py", "python"), ("script.PY", "python"),
+            ("script.js", "javascript"), ("script.JS", "javascript"),
+            ("script.ts", "typescript"), ("script.TS", "typescript"),
+            ("doc.Tx-T", "txt"), ("README", ""),
+        ]:
+            with self.subTest(file=name):
+                (self.root / name).write_bytes(b"example\n")
+                lines = self.cli(name).decode().splitlines()
+                self.assertEqual(lines[2], chr(96) * 3 + language)
+
     def test_nested_markdown(self):
         tick = chr(96)
         (self.root / "doc.md").write_text(tick * 4)

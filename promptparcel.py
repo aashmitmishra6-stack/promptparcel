@@ -70,6 +70,7 @@ def section(name, limit, span=None, number=False):
     longest = max((len(m[0]) for m in re.finditer(tick + "+", body)), default=0)
     fence = tick * max(3, longest + 1)
     lang = re.sub("[^a-z0-9]", "", path.suffix.lower())[:16]
+    lang = {"py": "python", "js": "javascript", "ts": "typescript"}.get(lang, lang)
     if body and not body.endswith("\n"):
         body += "\n"
     return f"## {tick}{label}{tick}{suffix}\n\n{fence}{lang}\n{body}{fence}\n\n".encode()
